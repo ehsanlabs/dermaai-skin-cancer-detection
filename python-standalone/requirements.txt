@@ -1,0 +1,10 @@
+# DermaAI — Python Dependencies
+# Install command: pip install -r requirements.txt
+
+flask==3.0.3
+flask-cors==4.0.1
+flask-sqlalchemy==3.1.1
+sqlalchemy==2.0.31
+werkzeug==3.0.3
+python-dotenv==1.0.1
+pillow==10.4.0

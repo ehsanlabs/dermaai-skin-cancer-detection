@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermaAI — Skin Cancer Detection | Pakistan</title>
+  <meta name="description" content="AI-powered skin cancer detection system for Pakistan's medical community. Upload dermoscopic images for instant analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <!-- Chart.js CDN with local fallback message -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"
+          onerror="window.chartJsFailed=true;console.warn('Chart.js CDN failed — charts disabled.');"></script>
+</head>
+<body>
+
+<!-- Toast Notifications -->
+<div id="toast-container"></div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" style="display:none">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Analyzing with AI...</div>
+</div>
+
+<div id="app">
+  <!-- ─── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">DA</div>
+      <div class="logo-text">
+        <strong>DermaAI</strong>
+        <small>Skin Cancer Detection</small>
+      </div>
+    </div>
+    <div class="doctor-profile">
+      <div class="avatar purple">MA</div>
+      <div>
+        <strong>Dr. Muhammad Ali</strong>
+        <small>Dermatologist</small>
+        <div class="online-badge">● Online</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">⊞</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="analyze">
+        <span class="nav-icon">⊕</span> Analyze
+      </a>
+      <a href="#" class="nav-item" data-page="doctors">
+        <span class="nav-icon">⊙</span> Doctors
+      </a>
+      <a href="#" class="nav-item" data-page="history">
+        <span class="nav-icon">⊜</span> History
+      </a>
+    </nav>
+    <div class="emergency-box">
+      <div class="emergency-title">🔔 Emergency Alert</div>
+      <p>High risk cases are auto-notified to doctors</p>
+    </div>
+  </aside>
+
+  <!-- ─── Main Content ─────────────────────────────────────────────────── -->
+  <main id="main-content">
+
+    <!-- ══ DASHBOARD PAGE ══════════════════════════════════════════════ -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="subtitle" id="greeting-text">Welcome back, Dr. Muhammad Ali</p>
+        </div>
+        <div id="pst-clock" class="clock"></div>
+      </div>
+
+      <div class="greeting-banner">
+        <div>
+          <h2 id="greeting-title">Good morning, Dr. Muhammad Ali</h2>
+          <p>Pakistan Dermatology Initiative — AI Analysis Summary</p>
+        </div>
+        <span class="pk-badge">🇵🇰 Pakistan</span>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card purple">
+          <div>
+            <div class="stat-label">TOTAL ANALYSES</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div class="stat-icon">📊</div>
+        </div>
+        <div class="stat-card red">
+          <div>
+            <div class="stat-label">HIGH RISK CASES</div>
+            <div class="stat-value" id="stat-high-risk">—</div>
+          </div>
+          <div class="stat-icon">⚠</div>
+        </div>
+        <div class="stat-card green">
+          <div>
+            <div class="stat-label">DOCTORS ONLINE</div>
+            <div class="stat-value" id="stat-doctors">—</div>
+          </div>
+          <div class="stat-icon">👨‍⚕️</div>
+        </div>
+        <div class="stat-card blue">
+          <div>
+            <div class="stat-label">TODAY'S ANALYSES</div>
+            <div class="stat-value" id="stat-today">—</div>
+          </div>
+          <div class="stat-icon">📅</div>
+        </div>
+        <div class="stat-card teal">
+          <div>
+            <div class="stat-label">TOTAL PATIENTS</div>
+            <div class="stat-value" id="stat-patients">—</div>
+          </div>
+          <div class="stat-icon">🏥</div>
+        </div>
+      </div>
+
+      <!-- Upload + Chat -->
+      <div class="two-col">
+        <!-- Upload Panel -->
+        <div class="card">
+          <h3>Quick Analyze</h3>
+          <div id="upload-zone" class="upload-zone">
+            <div class="upload-icon">⬆</div>
+            <strong>Drag & drop or click to upload</strong>
+            <p>JPG, PNG up to 10MB</p>
+            <input type="file" id="file-input" accept="image/*" hidden />
+          </div>
+          <div id="preview-container" style="display:none">
+            <img id="preview-img" src="" alt="preview" />
+            <button id="btn-remove-img" class="btn-ghost">✕ Remove</button>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label>Patient Name *</label>
+            <input type="text" id="patient-name" placeholder="e.g. Muhammad Ali" maxlength="200" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="patient-age" placeholder="34" min="0" max="120" />
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="patient-gender">
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Clinical Notes</label>
+            <input type="text" id="clinical-notes" placeholder="Dark spot on back for 3 months..." maxlength="500" />
+          </div>
+          <button id="btn-analyze" class="btn-primary" style="width:100%" disabled>
+            🔬 Run AI Analysis
+          </button>
+          <div id="analysis-result" style="display:none" class="result-box"></div>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="card">
+          <h3>AI Doctor Assistant</h3>
+          <div id="chat-messages" class="chat-messages">
+            <div class="chat-empty">Ask me about any skin analysis findings...</div>
+          </div>
+          <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Ask me anything..." maxlength="1000" />
+            <button id="btn-send" class="btn-primary">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="two-col">
+        <div class="card">
+          <h3>Risk Progress Prediction</h3>
+          <canvas id="risk-chart" height="200"></canvas>
+          <div id="risk-chart-fallback" style="display:none" class="chart-fallback">
+            📈 Chart.js not available — check internet connection
+          </div>
+        </div>
+        <div class="card">
+          <h3>Condition Distribution</h3>
+          <canvas id="pie-chart" height="200"></canvas>
+          <div id="pie-chart-fallback" style="display:none" class="chart-fallback">
+            🥧 Chart.js not available — check internet connection
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Analysis History</h3>
+          <input type="text" id="history-search" placeholder="Search by patient or ID..." class="search-input" />
+        </div>
+        <div class="table-wrapper">
+          <table id="history-table">
+            <thead>
+              <tr>
+                <th>Patient ID</th><th>Patient Name</th><th>Prediction</th>
+                <th>Risk Level</th><th>Confidence</th><th>Date</th><th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="7" class="empty-row">No analyses yet. Upload your first image above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ANALYZE PAGE ═════════════════════════════════════════════════ -->
+    <div id="page-analyze" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Analyze Skin Lesion</h1>
+          <p class="subtitle">Upload a dermoscopic image for AI-powered detection</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Left: Upload form -->
+        <div>
+          <div class="card">
+            <h3>Upload Image</h3>
+            <div id="analyze-upload-zone" class="upload-zone large">
+              <div class="upload-icon">⬆</div>
+              <strong>Drag & drop or click to browse</strong>
+              <p>High-resolution dermoscopic images give the most accurate results</p>
+              <input type="file" id="analyze-file-input" accept="image/*" hidden />
+              <button class="btn-primary" onclick="document.getElementById('analyze-file-input').click()" style="margin-top:8px">Browse Files</button>
+            </div>
+            <div id="analyze-preview" style="display:none;margin-top:12px">
+              <img id="analyze-preview-img" src="" alt="preview" style="width:100%;border-radius:8px;max-height:220px;object-fit:contain;background:#111" />
+              <button id="analyze-remove-img" class="btn-ghost" style="margin-top:6px">✕ Remove Image</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Patient Information</h3>
+            <div class="form-group">
+              <label>Patient Name *</label>
+              <input type="text" id="analyze-patient-name" placeholder="Muhammad Ali" maxlength="200" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="analyze-age" placeholder="34" min="0" max="120" />
+              </div>
+              <div class="form-group">
+                <label>Gender</label>
+                <select id="analyze-gender">
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Clinical Notes</label>
+              <input type="text" id="analyze-notes" placeholder="Dark spot on back for 3 months..." maxlength="500" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Patient Risk Factors</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Sun Exposure</label>
+                <select id="rf-sun"><option>Low</option><option selected>Moderate</option><option>High</option></select>
+              </div>
+              <div class="form-group">
+                <label>Skin Type</label>
+                <select id="rf-skin">
+                  <option>Type I</option><option selected>Type II</option>
+                  <option>Type III</option><option>Type IV</option>
+                  <option>Type V</option><option>Type VI</option>
+                </select>
+              </div>
+            </div>
+            <label class="checkbox-label"><input type="checkbox" id="rf-family" /> Family history of skin cancer</label>
+            <label class="checkbox-label"><input type="checkbox" id="rf-immune" /> Immune suppression condition</label>
+            <label class="checkbox-label"><input type="checkbox" id="rf-prev" /> Previous skin cancer history</label>
+          </div>
+
+          <button id="btn-analyze-page" class="btn-primary" style="width:100%;height:44px;font-size:15px" disabled>
+            🔬 Run AI Analysis
+          </button>
+        </div>
+
+        <!-- Right: Result panel -->
+        <div class="card" id="analyze-result-panel">
+          <div class="result-placeholder" id="analyze-placeholder">
+            <div class="result-placeholder-icon">🔬</div>
+            <h3>Analysis Result</h3>
+            <p>Upload a skin lesion image to see AI prediction</p>
+            <div class="feature-list">
+              <div class="feature-item">✔ Condition Classification</div>
+              <div class="feature-item">✔ Risk Level Assessment</div>
+              <div class="feature-item">✔ ABCDE Score</div>
+              <div class="feature-item">✔ Explainable AI Findings</div>
+              <div class="feature-item">✔ Risk Progress Chart</div>
+              <div class="feature-item">✔ PDF Report Download</div>
+              <div class="feature-item">✔ Similar Cases</div>
+            </div>
+          </div>
+          <div id="analyze-result-content" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Segmentation Canvas (shown after analysis) -->
+      <div id="segmentation-panel" style="display:none" class="card">
+        <h3>🧬 AI Segmentation Analysis</h3>
+        <div class="seg-grid">
+          <div>
+            <div class="seg-label">Original Image</div>
+            <img id="seg-original" src="" alt="original" class="seg-img" />
+          </div>
+          <div>
+            <div class="seg-label">U-Net Segmentation</div>
+            <canvas id="seg-canvas" class="seg-img"></canvas>
+          </div>
+          <div>
+            <div class="seg-label">Grad-CAM Heatmap</div>
+            <canvas id="heatmap-canvas" class="seg-img"></canvas>
+          </div>
+        </div>
+        <div class="seg-legend">
+          <span class="seg-dot" style="background:#00ff88"></span> Lesion Border
+          <span class="seg-dot" style="background:#ef4444;margin-left:16px"></span> High Risk Area
+          <span class="seg-dot" style="background:#facc15;margin-left:16px"></span> Moderate
+          <span class="seg-dot" style="background:#22c55e;margin-left:16px"></span> Low Risk
+        </div>
+      </div>
+
+      <!-- Risk chart for analyze page -->
+      <div id="analyze-chart-panel" style="display:none" class="card">
+        <h3>📈 Risk Progress Timeline</h3>
+        <canvas id="analyze-risk-chart" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- ══ DOCTORS PAGE ══════════════════════════════════════════════════ -->
+    <div id="page-doctors" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Pakistani Doctors</h1>
+          <p class="subtitle">Top dermatologists across Pakistan</p>
+        </div>
+      </div>
+      <div class="city-filter" id="city-filter">
+        <button class="filter-btn active" data-city="All">All</button>
+        <button class="filter-btn" data-city="Lahore">Lahore</button>
+        <button class="filter-btn" data-city="Karachi">Karachi</button>
+        <button class="filter-btn" data-city="Islamabad">Islamabad</button>
+        <button class="filter-btn" data-city="Rawalpindi">Rawalpindi</button>
+        <button class="filter-btn" data-city="Peshawar">Peshawar</button>
+      </div>
+      <div id="doctors-grid" class="doctors-grid"></div>
+    </div>
+
+    <!-- ══ HISTORY PAGE ══════════════════════════════════════════════════ -->
+    <div id="page-history" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Analysis History</h1>
+          <p class="subtitle">Search and review all past analyses</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="form-row" style="gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="full-history-search" placeholder="Search by patient name or ID..." class="search-input" style="width:280px" />
+            <input type="date" id="date-from" class="search-input" style="width:160px" title="From date" />
+            <input type="date" id="date-to" class="search-input" style="width:160px" title="To date" />
+            <button id="btn-filter" class="btn-primary" style="padding:7px 16px;font-size:13px">Filter</button>
+            <button id="btn-clear-filter" class="btn-ghost" style="padding:7px 12px;font-size:13px">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table id="full-history-table">
+            <thead>
+              <tr>
+                <th>Patient ID</th><th>Patient Name</th><th>Age</th><th>Gender</th>
+                <th>Prediction</th><th>Risk Level</th><th>Confidence</th><th>Date</th><th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="full-history-tbody">
+              <tr><td colspan="9" class="empty-row">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

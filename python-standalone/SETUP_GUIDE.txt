@@ -1,0 +1,218 @@
+
+===========================================================================
+  DermaAI — Skin Cancer Detection System
+  Pakistan Dermatology Initiative
+  Setup Guide — New System Installation
+  Version 2.0 | Fixed Edition
+===========================================================================
+
+Is file ko parhkar aap kisi bhi naye Windows/Mac/Linux system par
+DermaAI project bina kisi error ke chala sakte hain.
+
+===========================================================================
+  ZARURI REQUIREMENTS (Pehle Install Karo)
+===========================================================================
+
+1. PYTHON 3.10 ya 3.11 (MUST - 3.12 bhi chal jata hai)
+   Download: https://www.python.org/downloads/
+   - Windows par download karo aur install karo
+   - Install karte waqt "Add Python to PATH" checkbox zaroor tick karo
+   - Version check: python --version
+
+2. INTERNET CONNECTION
+   - Pehli baar libraries download hongi (ek baar hi)
+   - Chart.js browser mein CDN se load hota hai
+
+===========================================================================
+  STEP 1 — PROJECT FOLDER MEIN JAO
+===========================================================================
+
+Windows (Command Prompt / PowerShell):
+  cd C:\path\to\skincancersegmentation-main\python-standalone
+
+Mac / Linux (Terminal):
+  cd /path/to/skincancersegmentation-main/python-standalone
+
+===========================================================================
+  STEP 2 — VIRTUAL ENVIRONMENT BANAO (Optional lekin Recommended)
+===========================================================================
+
+Windows:
+  python -m venv venv
+  venv\Scripts\activate
+
+Mac / Linux:
+  python3 -m venv venv
+  source venv/bin/activate
+
+(Agar venv use nahi karna to yeh step skip karo)
+
+===========================================================================
+  STEP 3 — EK COMMAND SE SARI LIBRARIES INSTALL KARO
+===========================================================================
+
+Yeh ek hi command sab kuch install kar degi:
+
+  pip install flask flask-cors flask-sqlalchemy sqlalchemy werkzeug python-dotenv pillow
+
+Ya agar requirements.txt file use karna ho:
+
+  pip install -r requirements.txt
+
+---------------------------------------------------------------------------
+  Har Library Ka Kaam (Jankari ke liye):
+---------------------------------------------------------------------------
+
+  flask==3.0.3
+  - Kaam: Web server / backend framework
+  - Download: https://pypi.org/project/Flask/
+
+  flask-cors==4.0.1
+  - Kaam: Browser CORS requests allow karna
+  - Download: https://pypi.org/project/Flask-Cors/
+
+  flask-sqlalchemy==3.1.1
+  - Kaam: Database (SQLite) ke saath kaam karna
+  - Download: https://pypi.org/project/Flask-SQLAlchemy/
+
+  sqlalchemy==2.0.31
+  - Kaam: Database ORM (Python se SQL likhna)
+  - Download: https://pypi.org/project/SQLAlchemy/
+
+  werkzeug==3.0.3
+  - Kaam: Flask ka core utility library
+  - Download: https://pypi.org/project/Werkzeug/
+
+  python-dotenv==1.0.1
+  - Kaam: .env file se settings padhna
+  - Download: https://pypi.org/project/python-dotenv/
+
+  pillow==10.4.0
+  - Kaam: Image processing (dimensions, brightness nikalna)
+  - Download: https://pypi.org/project/Pillow/
+
+===========================================================================
+  STEP 4 — SERVER CHALAAO
+===========================================================================
+
+Windows:
+  python backend\app.py
+
+Mac / Linux:
+  python3 backend/app.py
+
+===========================================================================
+  STEP 5 — BROWSER MEIN KHOLO
+===========================================================================
+
+Browser mein yeh link kholo:
+  http://localhost:5000
+
+Local network (doosre devices): http://192.168.X.X:5000
+  (IP address terminal mein dikh jayega server start hone par)
+
+===========================================================================
+  PEHLI BAAR SERVER CHALTE WAQT
+===========================================================================
+
+Aapko yeh messages dikhe to sab theek hai:
+
+  [DermaAI] Seeded 9 Pakistani doctors.     ← Doctors DB mein add ho gaye
+  [DermaAI] Database initialized.           ← SQLite DB ban gayi
+  [DermaAI] Starting server on 0.0.0.0:5000 ← Server shuru
+   * Running on http://127.0.0.1:5000       ← Ready!
+
+===========================================================================
+  FEATURES JO KAAM KARTE HAIN
+===========================================================================
+
+  [x] Dashboard  — Real-time stats, charts (Risk Progress + Condition Pie)
+  [x] Analyze    — Image upload + AI detection + Segmentation Canvas
+  [x] Doctors    — 9 Pakistani dermatologists directory
+  [x] History    — Search + Date filter + PDF download
+  [x] Chat       — AI Doctor assistant (keyword-based)
+  [x] PDF Report — Print karo ya PDF save karo browser se
+
+===========================================================================
+  SERVER BAND KARNA
+===========================================================================
+
+Terminal mein: Ctrl + C
+
+===========================================================================
+  COMMON ERRORS AUR SOLUTIONS
+===========================================================================
+
+ERROR: "python is not recognized"
+  SOLUTION: Python dobara install karo aur "Add to PATH" tick karo
+  Ya "python3" use karo instead of "python"
+
+ERROR: "No module named flask"
+  SOLUTION: pip install flask
+
+ERROR: "Port 5000 already in use"
+  SOLUTION: PORT=8000 python backend/app.py
+  Phir http://localhost:8000 kholo
+
+ERROR: "Permission denied" (Mac/Linux)
+  SOLUTION: python3 backend/app.py
+  Ya: chmod +x backend/app.py
+
+ERROR: pip install slow ya fail
+  SOLUTION: pip install --index-url https://pypi.org/simple/ flask flask-cors flask-sqlalchemy sqlalchemy werkzeug python-dotenv pillow
+
+===========================================================================
+  .ENV FILE (OPTIONAL - Production ke liye)
+===========================================================================
+
+python-standalone folder mein ".env" file banao:
+
+  SECRET_KEY=apna-koi-bhi-random-secret-yahan-likho
+  DATABASE_URL=sqlite:///dermaai.db
+  DEBUG=true
+  PORT=5000
+  ALLOWED_ORIGINS=*
+
+===========================================================================
+  FOLDER STRUCTURE
+===========================================================================
+
+python-standalone/
+  backend/
+    app.py           ← Main server file (Flask)
+    dermaai.db       ← SQLite database (auto-ban jata hai)
+  frontend/
+    index.html       ← Main webpage
+    static/
+      css/
+        styles.css   ← Dark theme styling
+      js/
+        app.js       ← Frontend JavaScript
+  requirements.txt   ← Python libraries list
+
+===========================================================================
+  REQUIREMENTS.TXT (Copy karke banao ya update karo)
+===========================================================================
+
+flask==3.0.3
+flask-cors==4.0.1
+flask-sqlalchemy==3.1.1
+sqlalchemy==2.0.31
+werkzeug==3.0.3
+python-dotenv==1.0.1
+pillow==10.4.0
+
+===========================================================================
+  QUICK START — EK NAZAR MEIN
+===========================================================================
+
+  1. Python install karo (python.org se)
+  2. Project folder mein jao (python-standalone/)
+  3. pip install flask flask-cors flask-sqlalchemy sqlalchemy werkzeug python-dotenv pillow
+  4. python backend/app.py
+  5. http://localhost:5000 kholo ← Done!
+
+===========================================================================
+  DermaAI v2.0 — Pakistan Dermatology Initiative
+  Support: Project README.md dekho
+===========================================================================

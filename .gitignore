@@ -1,0 +1,56 @@
+# Large binary / archive files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# Database (sensitive patient data)
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables (secrets)
+.env
+
+# Flask
+instance/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Node (artifacts folder)
+node_modules/
+dist/
+.pnpm-store/
+
+# Logs
+*.log
+
+# Build artifacts
+*.egg-info/
+.eggs/
+build/
